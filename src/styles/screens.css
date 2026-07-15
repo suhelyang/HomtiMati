@@ -753,6 +753,8 @@
 .sim-btn.defect:hover:not(:disabled) { background: #7a3a32; }
 .sim-btn.defect.on { background: var(--accent-warn); color: #fff; }
 .sim-btn.recover { background: #2c4a3a; color: #cdeede; }
+.sim-btn.speed { background: #34405a; color: #cfe0ff; }
+.sim-btn.speed.on { background: #4a6bd6; color: #fff; }
 .sim-btn:disabled { opacity: 0.4; filter: none; }
 .inject-divider { width: 1px; align-self: stretch; background: rgba(255, 255, 255, 0.15); margin: 0 4px; }
 

@@ -6,10 +6,13 @@ import useChallengeEngine from '../hooks/useChallengeEngine.js'
 import useAudio from '../hooks/useAudio.js'
 
 // 요가 도전 모드 화면(§12.4). 점수 엔진(§12.3/12.9) + 누적 점수 타임라인 + 경신 판정·연출.
-// 결함 주입(tree_wobble/tree_foot_down)과 2배속 토글은 7단계에서 InjectPanel로 연결한다.
+// 결함 주입(tree_wobble/tree_foot_down)·2배속은 InjectPanel(App)에서 apiRef 브리지로 제어(§12.5).
 const BANNER_MS = 3500
 
-export default function ChallengeWorkout({ session, onEnd }) {
+// 흔들림 시 지지발(왼발) 강조 오버레이. 좌표 = 3D나무1 원본 픽셀(1024×1536).
+const SUPPORT_FOOT = { shape: 'ellipse', cx: 490, cy: 1350, rx: 92, ry: 52 }
+
+export default function ChallengeWorkout({ session, speed = 1, apiRef, onEnd, onFootDown, onStateChange }) {
   const { exercise } = session
   const poseImage = exercise.poseImages?.[0] || '3D나무1'
   const { play } = useAudio()
@@ -30,8 +33,29 @@ export default function ChallengeWorkout({ session, onEnd }) {
     [play],
   )
 
-  // 난이도 계수: 합장 = 1.0(§12.3)
-  const engine = useChallengeEngine({ difficulty: 1.0, speed: 1, onRecordBreak })
+  // 난이도 계수: 합장 = 1.0(§12.3). 배속은 App(InjectPanel)에서 speed 프롭으로 주입.
+  const engine = useChallengeEngine({ difficulty: 1.0, speed, onRecordBreak })
+
+  // 결함 종료(tree_foot_down): 도전 종료가 진행 중 모든 이벤트에 우선(§12.5).
+  const footDown = () => {
+    engine.end()
+    onFootDown?.()
+  }
+
+  // InjectPanel(App)이 호출할 제어 브리지. 매 렌더 최신 클로저로 갱신.
+  useEffect(() => {
+    if (apiRef) apiRef.current = { wobble: engine.wobble, footDown }
+  })
+
+  // 엔진 상태를 App으로 보고 → InjectPanel 버튼 활성/비활성 반영.
+  useEffect(() => {
+    onStateChange?.(engine.state)
+  }, [engine.state, onStateChange])
+
+  // 흔들림 진입 시 교정 음성(§12.5).
+  useEffect(() => {
+    if (engine.state === 'wobbling') play('cue_tree_focus.mp3')
+  }, [engine.state, play])
 
   const handleEnd = () => {
     engine.end()
@@ -56,7 +80,11 @@ export default function ChallengeWorkout({ session, onEnd }) {
       {/* 본문 3분할 (30 / 40 / 30) */}
       <div className="workout-body challenge-body">
         <div className="wb-pose">
-          <PoseOverlay image={poseImage} active={false} />
+          <PoseOverlay
+            image={poseImage}
+            region={engine.paused ? SUPPORT_FOOT : null}
+            active={engine.paused}
+          />
         </div>
         <div className="wb-graph">
           <ScoreTimeline samples={engine.samples} broken={engine.broken} />

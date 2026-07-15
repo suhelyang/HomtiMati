@@ -37,6 +37,11 @@ export default function App() {
   const [profiles, setProfiles] = useState(PROFILES)
   const [session, setSession] = useState(INITIAL_SESSION)
 
+  // 요가 도전 모드 제어(§12.5): 배속·엔진 상태는 App이 소유하고, 흔들림/종료는 apiRef 브리지로 호출.
+  const [challengeSpeed, setChallengeSpeed] = useState(1)
+  const [challengeState, setChallengeState] = useState('idle')
+  const challengeApiRef = useRef(null)
+
   // 결함 이벤트 상태
   const [activeDefect, setActiveDefect] = useState(null)
   const [goodFlash, setGoodFlash] = useState(false)
@@ -97,10 +102,13 @@ export default function App() {
     go(session.exercise?.type === 'challenge' ? 'challenge' : 'workout')
   }
 
-  // 요가 도전 종료(§12.5 tree_foot_down 또는 수동 종료).
-  const endChallenge = () => {
+  // 요가 도전 종료(§12.5 tree_foot_down 또는 수동 종료). reason이 있으면 토스트로 안내.
+  const endChallenge = (reason) => {
     resetDefectState()
+    if (reason) showToast(reason)
     audio.play('challenge_end.mp3')
+    setChallengeSpeed(1)
+    setChallengeState('idle')
     // TODO(8단계): 도전 전용 Result(§12.7)로 연결. 지금은 카테고리로 복귀.
     go('category')
   }
@@ -196,7 +204,16 @@ export default function App() {
         )
         break
       case 'challenge':
-        content = <ChallengeWorkout session={session} onEnd={endChallenge} />
+        content = (
+          <ChallengeWorkout
+            session={session}
+            speed={challengeSpeed}
+            apiRef={challengeApiRef}
+            onEnd={() => endChallenge()}
+            onFootDown={() => endChallenge('두 발 접촉이 감지되었습니다')}
+            onStateChange={setChallengeState}
+          />
+        )
         break
       case 'rest':
         content = <Rest session={session} onNext={nextSet} />
@@ -210,18 +227,31 @@ export default function App() {
   }
 
   const inWorkout = screen === 'workout'
+  const inChallenge = screen === 'challenge'
 
   return (
     <div className="stage-outer">
       <div className="stage" style={{ transform: `scale(${scale})` }}>
         <DisplayFrame>{content}</DisplayFrame>
         <InjectPanel
-          exercise={inWorkout ? session.exercise : null}
+          exercise={inWorkout || inChallenge ? session.exercise : null}
           defects={inWorkout ? defectsForExercise(session.exercise.id) : []}
           activeDefectId={activeDefect?.id ?? null}
           onInject={injectDefect}
           onRecover={() => recover(false)}
           onSkip={finishSet}
+          challenge={
+            inChallenge
+              ? {
+                  wobbling: challengeState === 'wobbling',
+                  ended: challengeState === 'ended',
+                  speed: challengeSpeed,
+                  onWobble: () => challengeApiRef.current?.wobble(),
+                  onFootDown: () => challengeApiRef.current?.footDown(),
+                  onToggleSpeed: () => setChallengeSpeed((s) => (s === 1 ? 2 : 1)),
+                }
+              : null
+          }
         />
         {toast && <div className="toast">{toast}</div>}
       </div>
