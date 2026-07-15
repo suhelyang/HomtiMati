@@ -6,10 +6,13 @@
 
 export const WINDOW_SEC = 90 // 그래프 고정 X축 창(§12.4). 진행 중 재조정 금지.
 
+// 고스트 = 온라인 다른 사용자가 세운 랭킹 기록(user). 라벨에 누구·언제 기록인지 드러낸다.
 export const GHOSTS = [
   {
     id: 'today',
-    label: '오늘 최고',
+    label: '오늘 1위',
+    user: '지후',
+    scope: '오늘',
     endSec: 25,
     finalScore: 2500,
     avgStability: 85,
@@ -18,7 +21,9 @@ export const GHOSTS = [
   },
   {
     id: 'month',
-    label: '30일 최고',
+    label: '이번 달 1위',
+    user: '민준',
+    scope: '최근 30일',
     endSec: 80,
     finalScore: 7400,
     avgStability: 93,

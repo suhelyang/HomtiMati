@@ -68,14 +68,16 @@ export default function ScoreTimeline({ samples, broken }) {
 function Legend() {
   const rows = [
     { color: MINE_COLOR, dash: false, label: '내 기록', w: 6 },
-    ...GHOSTS.map((g) => ({ color: g.color, dash: g.dash, label: g.label, w: 3.5 })),
+    // 고스트는 온라인 다른 사용자 기록 → "라벨 · 이름" 으로 누구 기록인지 표기
+    ...GHOSTS.map((g) => ({ color: g.color, dash: g.dash, label: `${g.label} · ${g.user}`, w: 3.5 })),
   ]
   const lx = PAD.l + 14
-  const ly = PAD.t + 12
+  const ly = PAD.t + 10
   return (
     <g>
+      <text x={lx} y={ly} fill="rgba(255,255,255,0.5)" fontSize="15" fontWeight="700">🌐 온라인 랭커 기록</text>
       {rows.map((r, i) => {
-        const y = ly + i * 26
+        const y = ly + 22 + i * 25
         return (
           <g key={r.label}>
             <line

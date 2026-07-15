@@ -13,9 +13,11 @@ const STABILITY_MIN = 70 // 이 미만이면 점수 적립 0(§12.3)
 const WOBBLE_STABILITY = 60 // 흔들림 시 안정도(§12.5: 85 → 60%대)
 const WOBBLE_MS = 4000 // 흔들림 지속(§12.5: 4초 후 자동 안정)
 
-export default function useChallengeEngine({ difficulty = 1.0, speed = 1, onRecordBreak, onEnded }) {
+export default function useChallengeEngine({ difficulty = 1.0, speed = 1, active = true, onRecordBreak, onEnded }) {
   const [state, setState] = useState('idle')
   const [, setTick] = useState(0) // 10Hz 리렌더 트리거
+  const activeRef = useRef(active) // 인트로 카운트다운 동안 false → 시간·점수 정지
+  activeRef.current = active
 
   const elapsedRef = useRef(0) // 초
   const scoreRef = useRef(0)
@@ -60,7 +62,7 @@ export default function useChallengeEngine({ difficulty = 1.0, speed = 1, onReco
     stabSumRef.current = 0
     stabCountRef.current = 0
     wobbleUntilRef.current = 0
-    setBoth('running')
+    setBoth(activeRef.current ? 'running' : 'idle')
 
     // 안정도 시뮬레이션(§12.3: 100 − k×COP이동량). Math.random 미사용(결정적).
     const stepStability = () => {
@@ -99,6 +101,10 @@ export default function useChallengeEngine({ difficulty = 1.0, speed = 1, onReco
     const loop = (now) => {
       raf = requestAnimationFrame(loop)
       if (stateRef.current === 'ended') return
+      if (!activeRef.current) {
+        last = now // 대기(인트로) 중엔 경과 시간 누적하지 않음
+        return
+      }
       acc += (now - last) * speedRef.current // 배속 적용(§12.9)
       last = now
       let updated = false
@@ -114,6 +120,11 @@ export default function useChallengeEngine({ difficulty = 1.0, speed = 1, onReco
     raf = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(raf)
   }, [difficulty, setBoth, end])
+
+  // 인트로 카운트다운이 끝나 active=true가 되면 시작.
+  useEffect(() => {
+    if (active && stateRef.current === 'idle') setBoth('running')
+  }, [active, setBoth])
 
   return {
     state,

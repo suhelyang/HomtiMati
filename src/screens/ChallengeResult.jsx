@@ -43,7 +43,7 @@ export default function ChallengeResult({ session, result, onRestart }) {
           <MetricCard value={`${Math.round(avgStability)}%`} label="평균 안정도" tag="측정" />
           <MetricCard
             value={`${vsToday >= 0 ? '+' : ''}${vsToday.toLocaleString()}`}
-            label="오늘 최고 대비"
+            label={`오늘 1위(${today.user}) 대비`}
             tone={vsToday >= 0 ? 'up' : 'down'}
           />
         </div>
@@ -101,17 +101,17 @@ export default function ChallengeResult({ session, result, onRestart }) {
           </div>
         </section>
 
-        {/* 다음 목표: 30일 최고 */}
+        {/* 다음 목표: 이번 달 1위 (온라인) */}
         <section className="result-section next-goal">
           <Ring
             pct={Math.min(100, (score / GHOST_BY_ID.month.finalScore) * 100)}
             color="#6f9bff"
             value={`${Math.round((score / GHOST_BY_ID.month.finalScore) * 100)}%`}
-            label="30일 최고까지"
+            label="이번 달 1위까지"
             size={132}
           />
           <p className="next-goal-text">
-            다음 목표는 <b>30일 최고 {GHOST_BY_ID.month.finalScore.toLocaleString()}점</b>
+            다음 목표는 <b>이번 달 1위 {GHOST_BY_ID.month.user} 님의 {GHOST_BY_ID.month.finalScore.toLocaleString()}점</b>
             <br />
             ({GHOST_BY_ID.month.endSec}초 유지). 꾸준함이 뿌리를 내립니다 🌳
           </p>
