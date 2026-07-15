@@ -1,22 +1,55 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
 import PoseOverlay from '../components/PoseOverlay.jsx'
+import Ring from '../components/Ring.jsx'
+import ScoreTimeline from '../components/ScoreTimeline.jsx'
+import useChallengeEngine from '../hooks/useChallengeEngine.js'
+import useAudio from '../hooks/useAudio.js'
 
-// 요가 도전 모드 화면(§12.4) — 5단계 뼈대.
-// 진입 플로우 검증용 레이아웃과 '도전 종료' 경로만 제공한다.
-// 점수 엔진·누적 점수 타임라인(§12.3·12.6)과 결함 주입(§12.5, tree_wobble/tree_foot_down),
-// 2배속 토글, 뱃지·경신 연출은 6~8단계에서 구현한다.
+// 요가 도전 모드 화면(§12.4). 점수 엔진(§12.3/12.9) + 누적 점수 타임라인 + 경신 판정·연출.
+// 결함 주입(tree_wobble/tree_foot_down)과 2배속 토글은 7단계에서 InjectPanel로 연결한다.
+const BANNER_MS = 3500
+
 export default function ChallengeWorkout({ session, onEnd }) {
   const { exercise } = session
   const poseImage = exercise.poseImages?.[0] || '3D나무1'
+  const { play } = useAudio()
+
+  const [banner, setBanner] = useState(null)
+  const bannerTimer = useRef(null)
+  useEffect(() => () => clearTimeout(bannerTimer.current), [])
+
+  // 경신 판정 콜백(§12.4): 오늘/30일 최고 각각 1회. 배너 문구·음성 구분.
+  const onRecordBreak = useCallback(
+    (ghostId) => {
+      const isMonth = ghostId === 'month'
+      play(isMonth ? 'record_broken_month.mp3' : 'record_broken.mp3')
+      setBanner(isMonth ? '이번 달 최고 기록 경신!' : '오늘 최고 기록 경신!')
+      clearTimeout(bannerTimer.current)
+      bannerTimer.current = setTimeout(() => setBanner(null), BANNER_MS)
+    },
+    [play],
+  )
+
+  // 난이도 계수: 합장 = 1.0(§12.3)
+  const engine = useChallengeEngine({ difficulty: 1.0, speed: 1, onRecordBreak })
+
+  const handleEnd = () => {
+    engine.end()
+    onEnd()
+  }
 
   return (
     <div className="screen workout-screen challenge-screen">
-      {/* 상단 바: 운동명 · 경과 시간 · 누적 점수 (값은 6단계 점수 엔진에서 채운다) */}
+      {/* 상단 바: 운동명 · 경과 시간 · 누적 점수 */}
       <div className="workout-topbar">
         <span className="wt-name">🌳 {exercise.name} 도전</span>
-        <span className="wt-time">⏱ 00:00</span>
-        <span className="wt-count">0점</span>
+        <span className="wt-time">⏱ {fmt(engine.elapsed)}</span>
+        <span className="wt-count">{engine.score.toLocaleString()}점</span>
+        {engine.paused && (
+          <span className="score-paused">⏸ 점수 일시정지 — 자세를 먼저 안정시키세요</span>
+        )}
         <div className="wt-controls">
-          <button className="wt-ctrl stop" onClick={onEnd}>■ 도전 종료</button>
+          <button className="wt-ctrl stop" onClick={handleEnd}>■ 도전 종료</button>
         </div>
       </div>
 
@@ -25,20 +58,42 @@ export default function ChallengeWorkout({ session, onEnd }) {
         <div className="wb-pose">
           <PoseOverlay image={poseImage} active={false} />
         </div>
-        <div className="wb-graph placeholder-box">
-          누적 점수 타임라인
-          <br />
-          <small>6단계에서 구현 · 고정 X축 · 고스트 2선(오늘/30일 최고)</small>
+        <div className="wb-graph">
+          <ScoreTimeline samples={engine.samples} broken={engine.broken} />
         </div>
-        <div className="wb-balance placeholder-box">
-          안정도 게이지 · 접촉점
-          <br />
-          <small>6~7단계에서 구현</small>
+        <div className="wb-side">
+          <Ring
+            pct={engine.stability}
+            color={stabColor(engine.stability)}
+            value={`${Math.round(engine.stability)}%`}
+            label="안정도"
+            size={148}
+          />
+          <div className="mini-heatmap placeholder-box">
+            접촉점 미니 히트맵
+            <br />
+            <small>7단계에서 구현</small>
+          </div>
         </div>
       </div>
 
       {/* 하단 큐 배너 */}
-      <div className="cue-banner ok">한 발로 균형을 잡고 자세를 유지하세요</div>
+      {banner ? (
+        <div className="cue-banner record">🎉 {banner}</div>
+      ) : engine.paused ? (
+        <div className="cue-banner warn">▶ 시선을 한 점에 고정하세요</div>
+      ) : (
+        <div className="cue-banner ok">한 발로 균형을 잡고 자세를 유지하세요</div>
+      )}
     </div>
   )
+}
+
+function fmt(sec) {
+  const s = Math.floor(sec)
+  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
+}
+
+function stabColor(s) {
+  return s >= 80 ? '#38d39f' : s >= 70 ? '#ffb020' : '#e6483c'
 }

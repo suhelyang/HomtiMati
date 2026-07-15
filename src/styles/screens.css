@@ -235,16 +235,41 @@
 }
 .placeholder-box small { font-size: 15px; opacity: 0.7; }
 
-/* 요가 도전 모드(§12.4): 본문 30 / 40 / 30, 중앙은 누적 점수 그래프 자리 */
+/* 요가 도전 모드(§12.4): 본문 30 / 40 / 30 */
 .challenge-body { grid-template-columns: 30fr 40fr 30fr; }
 .wb-graph {
+  background: #12171f;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  overflow: hidden;
+}
+.score-timeline { width: 100%; height: 100%; }
+.wb-side {
   background: #12171f;
   border-radius: 14px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  gap: 16px;
+  padding: 14px;
+}
+.mini-heatmap { flex: 0 0 auto; }
+.score-paused {
+  color: #ffce6b;
+  font-size: 15px;
+  font-weight: 700;
+  background: rgba(255, 176, 32, 0.14);
+  padding: 6px 12px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+.cue-banner.record {
+  background: rgba(255, 196, 60, 0.18);
+  color: #ffd479;
 }
 
 .cue-banner {
