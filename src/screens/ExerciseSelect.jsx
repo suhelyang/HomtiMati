@@ -2,10 +2,13 @@ import { useEffect, useState } from 'react'
 import { EXERCISES, poseSrc } from '../data/exercises.js'
 import useAudio from '../hooks/useAudio.js'
 
-// 헬스 카테고리 운동 카드 목록. 활성 카드 선택 시 세트×횟수 확인 후 시작.
-export default function ExerciseSelect({ onSelect, onBack, showToast }) {
+// 카테고리별 운동 카드 목록. 활성 카드 선택 시 요약 확인 후 시작.
+// 도전 모드(요가 나무 자세)는 세트/횟수 대신 '도전 모드'로 표시한다(§12).
+export default function ExerciseSelect({ category, onSelect, onBack, showToast }) {
   const [picked, setPicked] = useState(null)
-  const list = EXERCISES.filter((e) => e.category === 'fitness')
+  const catId = category?.id ?? 'fitness'
+  const catLabel = category?.label ?? '헬스'
+  const list = EXERCISES.filter((e) => e.category === catId)
   const { play } = useAudio()
   useEffect(() => {
     play('choose exercise.mp3')
@@ -19,16 +22,18 @@ export default function ExerciseSelect({ onSelect, onBack, showToast }) {
     setPicked(ex)
   }
 
-  const summary = (ex) =>
-    ex.type === 'hold'
+  const summary = (ex) => {
+    if (ex.type === 'challenge') return '도전 모드 · 최고 기록에 도전'
+    return ex.type === 'hold'
       ? `${ex.sets}세트 × ${ex.holdSec}초`
       : `${ex.sets}세트 × ${ex.repsPerSet}회`
+  }
 
   return (
     <div className="screen exercise-screen">
       <div className="screen-topbar">
         <button className="back-btn" onClick={onBack}>← 뒤로</button>
-        <h1 className="screen-title small">헬스 · 운동 선택</h1>
+        <h1 className="screen-title small">{catLabel} · 운동 선택</h1>
         <span style={{ width: 72 }} />
       </div>
 
