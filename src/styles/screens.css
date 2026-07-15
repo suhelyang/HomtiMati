@@ -272,6 +272,84 @@
   color: #ffd479;
 }
 
+/* 뱃지 획득 토스트(§12.6): 우하단 슬라이드-인 */
+.challenge-screen { position: relative; }
+.badge-toast {
+  position: absolute;
+  right: 22px;
+  bottom: 96px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #1b2431;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 4px solid #f5c542;
+  border-radius: 12px;
+  padding: 12px 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  animation: badgeIn 0.35s ease;
+  z-index: 5;
+}
+@keyframes badgeIn { from { transform: translateX(40px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+.badge-toast-icon { font-size: 34px; }
+.badge-toast-text { display: flex; flex-direction: column; }
+.badge-toast-title { font-size: 18px; font-weight: 800; color: #ffe08a; }
+.badge-toast-desc { font-size: 14px; color: var(--text-lo); }
+
+/* 요가 도전 결과(§12.7) */
+.result-timeline { height: 300px; background: #12171f; border-radius: 14px; padding: 10px; }
+.mc-value.up { color: #38d39f; }
+.mc-value.down { color: #ff8a7d; }
+.section-rank { font-size: 16px; color: var(--accent); font-weight: 700; }
+
+.badge-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.badge-chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #141b25;
+  border-radius: 12px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.badge-chip.earned { border-color: rgba(245, 197, 66, 0.5); background: #1c2331; }
+.badge-chip.locked { opacity: 0.45; }
+.badge-chip-icon { font-size: 30px; }
+.badge-chip-text { display: flex; flex-direction: column; }
+.badge-chip-name { font-size: 18px; font-weight: 700; }
+.badge-chip-desc { font-size: 14px; color: var(--text-lo); }
+.badge-chip-new {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 800;
+  color: #10151d;
+  background: #f5c542;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.league { display: flex; flex-direction: column; gap: 6px; }
+.league-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  background: #141b25;
+  border-radius: 10px;
+  font-size: 18px;
+}
+.league-row.me { background: rgba(56, 211, 159, 0.16); font-weight: 800; }
+.league-rank { width: 28px; color: var(--text-lo); font-weight: 700; text-align: center; }
+.league-row.me .league-rank { color: var(--accent); }
+.league-name { flex: 1; }
+.league-score { color: var(--text-lo); }
+.league-row.me .league-score { color: var(--text-hi); }
+
+.next-goal { display: flex; align-items: center; gap: 20px; }
+.next-goal-text { font-size: 18px; line-height: 1.6; color: var(--text-lo); }
+.next-goal-text b { color: var(--text-hi); }
+
 .cue-banner {
   width: 100%;
   padding: 16px;

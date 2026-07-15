@@ -9,6 +9,7 @@ import ExerciseSelect from './screens/ExerciseSelect.jsx'
 import Ready from './screens/Ready.jsx'
 import Workout from './screens/Workout.jsx'
 import ChallengeWorkout from './screens/ChallengeWorkout.jsx'
+import ChallengeResult from './screens/ChallengeResult.jsx'
 import Rest from './screens/Rest.jsx'
 import Result from './screens/Result.jsx'
 import CoordPicker from './dev/CoordPicker.jsx'
@@ -40,6 +41,7 @@ export default function App() {
   // 요가 도전 모드 제어(§12.5): 배속·엔진 상태는 App이 소유하고, 흔들림/종료는 apiRef 브리지로 호출.
   const [challengeSpeed, setChallengeSpeed] = useState(1)
   const [challengeState, setChallengeState] = useState('idle')
+  const [challengeResult, setChallengeResult] = useState(null)
   const challengeApiRef = useRef(null)
 
   // 결함 이벤트 상태
@@ -102,15 +104,15 @@ export default function App() {
     go(session.exercise?.type === 'challenge' ? 'challenge' : 'workout')
   }
 
-  // 요가 도전 종료(§12.5 tree_foot_down 또는 수동 종료). reason이 있으면 토스트로 안내.
-  const endChallenge = (reason) => {
+  // 요가 도전 종료(§12.5 tree_foot_down / 수동 / 시간 종료) → 도전 결과(§12.7)로 전환.
+  const finishChallenge = (result) => {
     resetDefectState()
-    if (reason) showToast(reason)
+    if (result?.reason) showToast(result.reason)
     audio.play('challenge_end.mp3')
     setChallengeSpeed(1)
     setChallengeState('idle')
-    // TODO(8단계): 도전 전용 Result(§12.7)로 연결. 지금은 카테고리로 복귀.
-    go('category')
+    setChallengeResult(result)
+    go('challengeResult')
   }
 
   // 세트 완료: 마지막 세트면 결과로(세션 완료 음성), 아니면 휴식으로(세트 완료 음성).
@@ -136,6 +138,9 @@ export default function App() {
   const restart = () => {
     resetDefectState()
     setSession(INITIAL_SESSION)
+    setChallengeResult(null)
+    setChallengeState('idle')
+    setChallengeSpeed(1)
     go('profile')
   }
 
@@ -209,11 +214,13 @@ export default function App() {
             session={session}
             speed={challengeSpeed}
             apiRef={challengeApiRef}
-            onEnd={() => endChallenge()}
-            onFootDown={() => endChallenge('두 발 접촉이 감지되었습니다')}
+            onFinish={finishChallenge}
             onStateChange={setChallengeState}
           />
         )
+        break
+      case 'challengeResult':
+        content = <ChallengeResult session={session} result={challengeResult} onRestart={restart} />
         break
       case 'rest':
         content = <Rest session={session} onNext={nextSet} />

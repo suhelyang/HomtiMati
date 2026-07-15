@@ -24,6 +24,8 @@ export default function useChallengeEngine({ difficulty = 1.0, speed = 1, onReco
   const stateRef = useRef('idle')
   const wobbleUntilRef = useRef(0) // 흔들림 종료 시각(엔진 경과 초 기준 — 배속·정지에 자연 연동)
   const brokenRef = useRef({}) // ghostId -> true (경신 1회만)
+  const stabSumRef = useRef(0) // 평균 안정도 집계(§12.7)
+  const stabCountRef = useRef(0)
 
   const speedRef = useRef(speed)
   speedRef.current = speed
@@ -55,6 +57,8 @@ export default function useChallengeEngine({ difficulty = 1.0, speed = 1, onReco
     stabilityRef.current = 88
     samplesRef.current = [{ t: 0, score: 0 }]
     brokenRef.current = {}
+    stabSumRef.current = 0
+    stabCountRef.current = 0
     wobbleUntilRef.current = 0
     setBoth('running')
 
@@ -76,6 +80,8 @@ export default function useChallengeEngine({ difficulty = 1.0, speed = 1, onReco
       const stab = stabilityRef.current
       const rate = stab >= STABILITY_MIN ? difficulty * stab : 0 // 초당 점수(§12.3)
       scoreRef.current += rate * dtSec
+      stabSumRef.current += stab
+      stabCountRef.current += 1
       samplesRef.current.push({ t: elapsedRef.current, score: scoreRef.current })
       // 경신 판정: 내 누적 > 고스트 최종(§12.4), 각 1회만
       for (const g of GHOSTS) {
@@ -114,6 +120,7 @@ export default function useChallengeEngine({ difficulty = 1.0, speed = 1, onReco
     elapsed: elapsedRef.current,
     score: Math.round(scoreRef.current),
     stability: stabilityRef.current,
+    avgStability: stabCountRef.current ? stabSumRef.current / stabCountRef.current : stabilityRef.current,
     samples: samplesRef.current,
     broken: brokenRef.current,
     paused: state === 'wobbling', // ⏸ 점수 정지 표시용(§12.3)
