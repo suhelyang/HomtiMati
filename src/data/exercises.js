@@ -1,0 +1,82 @@
+// 운동 정의: 카드 목록, 세트/횟수, 이미지 매핑
+// 이미지는 public/poses/ 의 PNG 파일명(확장자 제외 기준)을 참조한다.
+
+export const CATEGORIES = [
+  { id: 'yoga', label: '요가', enabled: false },
+  { id: 'pilates', label: '필라테스', enabled: false },
+  { id: 'fitness', label: '헬스', enabled: true },
+]
+
+// 반복 운동은 poseImages 를 1↔2 로 주기 전환, 유지 운동(plank)은 단일 이미지.
+// cardImage: 운동을 한눈에 알아볼 수 있는 3D 포즈 이미지(선택 카드용).
+// cardBg: 해당 이미지의 배경색(밝은 회색). 카드 타일 배경을 이 색으로 맞춰 경계를 없앤다.
+export const EXERCISES = [
+  {
+    id: 'squat',
+    name: '스쿼트',
+    category: 'fitness',
+    enabled: true,
+    muscleImage: '스쿼트0',
+    poseImages: ['3D스쿼트1', '3D스쿼트2'],
+    cardImage: '3D스쿼트2',
+    cardBg: '#eff0f0',
+    tags: ['대퇴사두', '둔근'],
+    type: 'rep', // 'rep' | 'hold'
+    sets: 3,
+    repsPerSet: 10,
+    met: 5.0, // 소모 칼로리 추정용(운동 강도 계수)
+  },
+  {
+    id: 'lunge',
+    name: '런지',
+    category: 'fitness',
+    enabled: true,
+    muscleImage: '런지0',
+    poseImages: ['3D런지1', '3D런지2'],
+    cardImage: '3D런지2',
+    cardBg: '#e6e7e9',
+    tags: ['대퇴사두', '둔근'],
+    type: 'rep',
+    sets: 3,
+    repsPerSet: 8,
+    met: 4.0,
+  },
+  {
+    id: 'plank',
+    name: '플랭크',
+    category: 'fitness',
+    enabled: true,
+    muscleImage: '프랭크0',
+    poseImages: ['3D프랭크'],
+    cardImage: '3D프랭크',
+    cardBg: '#e2e3e6',
+    tags: ['복근', '척추기립근'],
+    type: 'hold',
+    sets: 3,
+    holdSec: 30,
+    met: 3.3,
+  },
+  // 잠긴 운동들 (스크롤로 다양한 운동이 보이도록). 3단계 이후 순차 활성화 예정.
+  { id: 'pushup', name: '푸시업', category: 'fitness', enabled: false, muscleImage: '프랭크0', cardImage: '프랭크0', cardBg: '#fcfcfc', tags: ['가슴', '삼두'] },
+  { id: 'bridge', name: '브릿지', category: 'fitness', enabled: false, muscleImage: '런지0', cardImage: '런지0', cardBg: '#fcfcfc', tags: ['둔근', '햄스트링'] },
+  { id: 'deadbug', name: '데드버그', category: 'fitness', enabled: false, muscleImage: '프랭크0', cardImage: '프랭크0', cardBg: '#fcfcfc', tags: ['코어'] },
+  { id: 'sidelunge', name: '사이드런지', category: 'fitness', enabled: false, muscleImage: '런지0', cardImage: '런지0', cardBg: '#fcfcfc', tags: ['내전근', '둔근'] },
+  { id: 'calfraise', name: '카프레이즈', category: 'fitness', enabled: false, muscleImage: '스쿼트0', cardImage: '스쿼트0', cardBg: '#fcfcfc', tags: ['종아리'] },
+  { id: 'hipthrust', name: '힙쓰러스트', category: 'fitness', enabled: false, muscleImage: '런지0', cardImage: '런지0', cardBg: '#fcfcfc', tags: ['둔근'] },
+  { id: 'stepup', name: '스텝업', category: 'fitness', enabled: false, muscleImage: '스쿼트0', cardImage: '스쿼트0', cardBg: '#fcfcfc', tags: ['대퇴사두', '둔근'] },
+  { id: 'wallsit', name: '월싯', category: 'fitness', enabled: false, muscleImage: '스쿼트0', cardImage: '스쿼트0', cardBg: '#fcfcfc', tags: ['대퇴사두'] },
+  { id: 'superman', name: '슈퍼맨', category: 'fitness', enabled: false, muscleImage: '프랭크0', cardImage: '프랭크0', cardBg: '#fcfcfc', tags: ['척추기립근'] },
+  { id: 'crunch', name: '크런치', category: 'fitness', enabled: false, muscleImage: '프랭크0', cardImage: '프랭크0', cardBg: '#fcfcfc', tags: ['복근'] },
+  { id: 'jumpingjack', name: '점핑잭', category: 'fitness', enabled: false, muscleImage: '스쿼트0', cardImage: '스쿼트0', cardBg: '#fcfcfc', tags: ['전신', '유산소'] },
+  { id: 'mtclimber', name: '마운틴클라이머', category: 'fitness', enabled: false, muscleImage: '프랭크0', cardImage: '프랭크0', cardBg: '#fcfcfc', tags: ['코어', '유산소'] },
+  { id: 'burpee', name: '버피', category: 'fitness', enabled: false, muscleImage: '프랭크0', cardImage: '프랭크0', cardBg: '#fcfcfc', tags: ['전신', '유산소'] },
+]
+
+export function getExercise(id) {
+  return EXERCISES.find((e) => e.id === id)
+}
+
+// 이미지 경로 헬퍼: BASE_URL 기준 상대경로 (한글 파일명 인코딩 포함)
+export function poseSrc(name) {
+  return `${import.meta.env.BASE_URL}poses/${encodeURIComponent(name)}.png`
+}
