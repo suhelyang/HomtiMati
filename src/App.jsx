@@ -8,6 +8,7 @@ import CategorySelect from './screens/CategorySelect.jsx'
 import ExerciseSelect from './screens/ExerciseSelect.jsx'
 import Ready from './screens/Ready.jsx'
 import Workout from './screens/Workout.jsx'
+import ChallengeWorkout from './screens/ChallengeWorkout.jsx'
 import Rest from './screens/Rest.jsx'
 import Result from './screens/Result.jsx'
 import CoordPicker from './dev/CoordPicker.jsx'
@@ -19,6 +20,7 @@ import useAudio from './hooks/useAudio.js'
 
 const INITIAL_SESSION = {
   profile: null,
+  category: null,
   exercise: null,
   currentSet: 1,
   defectCount: 0,
@@ -69,6 +71,11 @@ export default function App() {
     go('category')
   }
 
+  const selectCategory = (category) => {
+    setSession((s) => ({ ...s, category, exercise: null }))
+    go('exercise')
+  }
+
   const createProfile = () => {
     const n = profiles.filter((p) => p.id.startsWith('new')).length + 1
     setProfiles((ps) => [
@@ -87,7 +94,15 @@ export default function App() {
     resetDefectState()
     audio.play('start.mp3')
     setSession((s) => ({ ...s, startTime: Date.now(), currentSet: 1 }))
-    go('workout')
+    go(session.exercise?.type === 'challenge' ? 'challenge' : 'workout')
+  }
+
+  // 요가 도전 종료(§12.5 tree_foot_down 또는 수동 종료).
+  const endChallenge = () => {
+    resetDefectState()
+    audio.play('challenge_end.mp3')
+    // TODO(8단계): 도전 전용 Result(§12.7)로 연결. 지금은 카테고리로 복귀.
+    go('category')
   }
 
   // 세트 완료: 마지막 세트면 결과로(세션 완료 음성), 아니면 휴식으로(세트 완료 음성).
@@ -153,12 +168,17 @@ export default function App() {
         break
       case 'category':
         content = (
-          <CategorySelect onSelect={() => go('exercise')} onBack={() => go('profile')} showToast={showToast} />
+          <CategorySelect onSelect={selectCategory} onBack={() => go('profile')} showToast={showToast} />
         )
         break
       case 'exercise':
         content = (
-          <ExerciseSelect onSelect={selectExercise} onBack={() => go('category')} showToast={showToast} />
+          <ExerciseSelect
+            category={session.category}
+            onSelect={selectExercise}
+            onBack={() => go('category')}
+            showToast={showToast}
+          />
         )
         break
       case 'ready':
@@ -174,6 +194,9 @@ export default function App() {
             goodFlash={goodFlash}
           />
         )
+        break
+      case 'challenge':
+        content = <ChallengeWorkout session={session} onEnd={endChallenge} />
         break
       case 'rest':
         content = <Rest session={session} onNext={nextSet} />
