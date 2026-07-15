@@ -248,7 +248,7 @@ export default function App() {
                   speed: challengeSpeed,
                   onWobble: () => challengeApiRef.current?.wobble(),
                   onFootDown: () => challengeApiRef.current?.footDown(),
-                  onToggleSpeed: () => setChallengeSpeed((s) => (s === 1 ? 2 : 1)),
+                  onToggleSpeed: () => setChallengeSpeed((s) => (s === 1 ? 8 : 1)),
                 }
               : null
           }

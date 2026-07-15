@@ -42,7 +42,7 @@ export default function InjectPanel({ exercise, defects, activeDefectId, onInjec
           </button>
           <span className="inject-divider" />
           <button
-            className={`sim-btn speed ${speed === 2 ? 'on' : ''}`}
+            className={`sim-btn speed ${speed !== 1 ? 'on' : ''}`}
             title="리허설용 배속 (경과 시간·점수·고스트에 동일 적용)"
             onClick={onToggleSpeed}
           >
