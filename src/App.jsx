@@ -4,6 +4,7 @@ import DisplayFrame from './components/DisplayFrame.jsx'
 import InjectPanel from './components/InjectPanel.jsx'
 import ProfileSelect from './screens/ProfileSelect.jsx'
 import BodyScan from './screens/BodyScan.jsx'
+import ModeSelect from './screens/ModeSelect.jsx'
 import CategorySelect from './screens/CategorySelect.jsx'
 import ExerciseSelect from './screens/ExerciseSelect.jsx'
 import Ready from './screens/Ready.jsx'
@@ -21,6 +22,7 @@ import useAudio from './hooks/useAudio.js'
 
 const INITIAL_SESSION = {
   profile: null,
+  mode: null,
   category: null,
   exercise: null,
   currentSet: 1,
@@ -75,6 +77,11 @@ export default function App() {
 
   const selectProfile = (profile) => {
     setSession({ ...INITIAL_SESSION, profile })
+    go('mode')
+  }
+
+  const selectMode = (mode) => {
+    setSession((s) => ({ ...s, mode, category: null, exercise: null }))
     go('category')
   }
 
@@ -179,9 +186,17 @@ export default function App() {
       case 'bodyscan':
         content = <BodyScan onDone={createProfile} onCancel={() => go('profile')} />
         break
+      case 'mode':
+        content = <ModeSelect onSelect={selectMode} onBack={() => go('profile')} />
+        break
       case 'category':
         content = (
-          <CategorySelect onSelect={selectCategory} onBack={() => go('profile')} showToast={showToast} />
+          <CategorySelect
+            mode={session.mode}
+            onSelect={selectCategory}
+            onBack={() => go('mode')}
+            showToast={showToast}
+          />
         )
         break
       case 'exercise':

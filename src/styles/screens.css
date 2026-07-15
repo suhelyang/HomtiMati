@@ -83,6 +83,12 @@
 .category-btn.is-locked:hover { transform: none; border-color: rgba(255, 255, 255, 0.06); }
 .lock-badge { font-size: 18px; color: var(--text-lo); }
 
+/* 모드 선택 버튼 (프로필 다음) */
+.category-btn.mode-btn { width: 300px; height: 300px; gap: 10px; }
+.mode-icon { font-size: 84px; line-height: 1; }
+.mode-btn .category-label { font-size: 36px; }
+.mode-desc { font-size: 18px; color: var(--text-lo); }
+
 /* ============ ExerciseSelect ============ */
 .exercise-screen { justify-content: flex-start; gap: 24px; }
 .screen-topbar {

@@ -1,11 +1,25 @@
 // 운동 정의: 카드 목록, 세트/횟수, 이미지 매핑
 // 이미지는 public/poses/ 의 PNG 파일명(확장자 제외 기준)을 참조한다.
 
-export const CATEGORIES = [
-  { id: 'yoga', label: '요가', enabled: true },
-  { id: 'pilates', label: '필라테스', enabled: false },
-  { id: 'fitness', label: '헬스', enabled: true },
+// 운동 방식(모드). 프로필 선택 후 모드를 먼저 고르고, 모드가 열 수 있는 카테고리를 결정한다.
+// - 대결 모드: 기록·경쟁 중심 → 요가(나무 자세 도전)만 개방
+// - 운동 모드: 자세 교정 중심의 일반 운동 → 헬스만 개방
+export const MODES = [
+  { id: 'challenge', label: '대결 모드', icon: '🏆', tagline: '기록에 도전하고 경쟁해요', categories: ['yoga'] },
+  { id: 'simple', label: '운동 모드', icon: '💪', tagline: '자세를 교정하며 운동해요', categories: ['fitness'] },
 ]
+export const MODE_BY_ID = Object.fromEntries(MODES.map((m) => [m.id, m]))
+
+// 카테고리 개방 여부는 모드에 종속된다(정적 enabled 없음).
+export const CATEGORIES = [
+  { id: 'yoga', label: '요가' },
+  { id: 'pilates', label: '필라테스' },
+  { id: 'fitness', label: '헬스' },
+]
+
+export function categoryEnabled(mode, categoryId) {
+  return !!mode?.categories?.includes(categoryId)
+}
 
 // 반복 운동은 poseImages 를 1↔2 로 주기 전환, 유지 운동(plank)은 단일 이미지.
 // cardImage: 운동을 한눈에 알아볼 수 있는 3D 포즈 이미지(선택 카드용).
